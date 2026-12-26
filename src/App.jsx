@@ -21,6 +21,9 @@ import {
 } from './pages/Pages';
 import { UsersPage } from './pages/UsersPage';
 import { UserDetailsPage } from './pages/UserDetailsPage';
+import { TasksPage } from './pages/TasksPage';
+import { PatternsPage } from './pages/PatternsPage';
+import { FormBuilderPage } from './pages/FormBuilderPage';
 
 import {
   initialCars,
@@ -137,6 +140,9 @@ export default function App() {
         <Route path="register" element={<RegisterForm />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="users/:id" element={<UserDetailsPage />} />
+        <Route path="tasks" element={<TasksPage />} />
+        <Route path="patterns" element={<PatternsPage />} />
+        <Route path="form-builder" element={<FormBuilderPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="bookings" element={<BookingsPage />} />
           <Route path="booking-confirmed" element={<BookingConfirmedPage />} />
