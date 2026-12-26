@@ -4,7 +4,6 @@ import styles from './Navigation.module.css';
 const navItems = [
   { label: 'Home', to: '/', end: true },
   { label: 'Equipment Catalog', to: '/catalog' },
-  { label: 'Users', to: '/users' },
   { label: 'About', to: '/about' },
 ];
 

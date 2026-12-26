@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RatingStars } from '../RatingStars/RatingStars';
 import { Button } from '../Button/Button';
@@ -6,7 +6,7 @@ import { useCart } from '../../context/useContexts';
 import { formatTenge } from '../../utils/formatTenge';
 import styles from './CarCard.module.css';
 
-export const CarCard = ({ car, onOpenQuickView }) => {
+export const CarCard = memo(({ car, onOpenQuickView }) => {
   const [days, setDays] = useState(1);
   const { favorites, toggleFavorite, cartItems } = useCart();
   const isFav = favorites.includes(car.id);
@@ -106,4 +106,4 @@ export const CarCard = ({ car, onOpenQuickView }) => {
       </div>
     </article>
   );
-};
+});

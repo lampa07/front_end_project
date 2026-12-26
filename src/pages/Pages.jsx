@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Link,
   useLocation,
@@ -16,6 +16,30 @@ import './Pages.css';
 
 const sortOptions = ['price-asc', 'price-desc', 'rating-desc'];
 const carsPerPage = 6;
+const equipmentLoadDelay = 350;
+
+function loadEquipment(signal) {
+  return new Promise((resolve, reject) => {
+    const timeoutId = setTimeout(() => {
+      signal.removeEventListener('abort', abortLoad);
+
+      if (!Array.isArray(initialCars)) {
+        reject(new Error('The local equipment data is unavailable.'));
+        return;
+      }
+
+      resolve(initialCars);
+    }, equipmentLoadDelay);
+
+    const abortLoad = () => {
+      clearTimeout(timeoutId);
+      reject(new DOMException('The operation was aborted.', 'AbortError'));
+    };
+
+    signal.addEventListener('abort', abortLoad, { once: true });
+    if (signal.aborted) abortLoad();
+  });
+}
 
 function usePageTitle(title) {
   useEffect(() => {
@@ -37,6 +61,10 @@ function updateQuery(setSearchParams, searchParams, updates) {
 export function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [modalState, setModalState] = useState({ isOpen: false, car: null, days: 1 });
+  const [cars, setCars] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [reloadToken, setReloadToken] = useState(0);
   const categoryParam = searchParams.get('category') || 'All';
   const selectedCategory = categoriesList.includes(categoryParam) ? categoryParam : 'All';
   const searchQuery = searchParams.get('search') || '';
@@ -46,18 +74,41 @@ export function CatalogPage() {
   usePageTitle('Equipment Catalog');
 
   useEffect(() => {
+    const controller = new AbortController();
+
+    loadEquipment(controller.signal)
+      .then(setCars)
+      .catch((error) => {
+        if (!controller.signal.aborted && error.name !== 'AbortError') {
+          setLoadError('We couldn’t load the equipment catalog. Please try again.');
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [reloadToken]);
+
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
-  let filteredCars = initialCars.filter((car) => {
-    const matchesCategory = selectedCategory === 'All' || car.category === selectedCategory;
-    const matchesSearch = car.title.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  const filteredCars = useMemo(() => {
+    const filtered = cars.filter((car) => {
+      const matchesCategory = selectedCategory === 'All' || car.category === selectedCategory;
+      const matchesSearch = car.title.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    });
 
-  if (sortBy === 'price-asc') filteredCars.sort((a, b) => a.pricePerDay - b.pricePerDay);
-  if (sortBy === 'price-desc') filteredCars.sort((a, b) => b.pricePerDay - a.pricePerDay);
-  if (sortBy === 'rating-desc') filteredCars.sort((a, b) => b.rating - a.rating);
+    if (sortBy === 'price-asc') filtered.sort((a, b) => a.pricePerDay - b.pricePerDay);
+    if (sortBy === 'price-desc') filtered.sort((a, b) => b.pricePerDay - a.pricePerDay);
+    if (sortBy === 'rating-desc') filtered.sort((a, b) => b.rating - a.rating);
+
+    return filtered;
+  }, [cars, selectedCategory, searchQuery, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredCars.length / carsPerPage));
   const visiblePage = Math.min(currentPage, totalPages);
@@ -65,6 +116,14 @@ export function CatalogPage() {
 
   const updateFilters = (updates) => {
     updateQuery(setSearchParams, searchParams, { ...updates, page: null });
+  };
+  const handleOpenQuickView = useCallback((car, days) => {
+    setModalState({ isOpen: true, car, days });
+  }, []);
+  const handleRetryLoad = () => {
+    setLoadError('');
+    setIsLoading(true);
+    setReloadToken((token) => token + 1);
   };
 
   return (
@@ -75,20 +134,34 @@ export function CatalogPage() {
           <h1>Find Your Gaming Gear</h1>
           <p>Explore gaming equipment for your next session, setup, or stream.</p>
         </div>
-        <CarsCatalog
-          cars={displayedCars}
-          categories={categoriesList}
-          selectedCategory={selectedCategory}
-          onSelectCategory={(category) => updateFilters({ category })}
-          searchQuery={searchQuery}
-          setSearchQuery={(search) => updateFilters({ search })}
-          sortBy={sortBy}
-          setSortBy={(sort) => updateFilters({ sort })}
-          onOpenQuickView={(car, days) => setModalState({ isOpen: true, car, days })}
-          currentPage={visiblePage}
-          totalPages={totalPages}
-          setCurrentPage={(page) => updateQuery(setSearchParams, searchParams, { page })}
-        />
+        {isLoading ? (
+          <div className="catalog-load-state" role="status" aria-live="polite">
+            <span className="catalog-spinner" aria-hidden="true" />
+            <span>Loading equipment...</span>
+          </div>
+        ) : loadError ? (
+          <div className="catalog-load-state catalog-load-error" role="alert">
+            <p>{loadError}</p>
+            <button className="page-button" type="button" onClick={handleRetryLoad}>
+              Try again
+            </button>
+          </div>
+        ) : (
+          <CarsCatalog
+            cars={displayedCars}
+            categories={categoriesList}
+            selectedCategory={selectedCategory}
+            onSelectCategory={(category) => updateFilters({ category })}
+            searchQuery={searchQuery}
+            setSearchQuery={(search) => updateFilters({ search })}
+            sortBy={sortBy}
+            setSortBy={(sort) => updateFilters({ sort })}
+            onOpenQuickView={handleOpenQuickView}
+            currentPage={visiblePage}
+            totalPages={totalPages}
+            setCurrentPage={(page) => updateQuery(setSearchParams, searchParams, { page })}
+          />
+        )}
       </Container>
       <QuickViewModal
         isOpen={modalState.isOpen}

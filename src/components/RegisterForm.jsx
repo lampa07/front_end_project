@@ -181,7 +181,7 @@ export function RegisterForm() {
               {errorFor('country')}
             </div>
 
-            <fieldset className={styles.choiceGroup} aria-describedby={errors.gender ? 'gender-error' : undefined}>
+            <fieldset className={styles.choiceGroup}>
               <legend>Gender</legend>
               <div className={styles.choices}>
                 {['Female', 'Male', 'Prefer not to say'].map((gender) => (
@@ -192,6 +192,8 @@ export function RegisterForm() {
                       value={gender}
                       checked={formData.gender === gender}
                       onChange={handleChange}
+                      aria-invalid={Boolean(errors.gender)}
+                      aria-describedby={errors.gender ? 'gender-error' : undefined}
                     />
                     {gender}
                   </label>
@@ -200,7 +202,7 @@ export function RegisterForm() {
               {errorFor('gender')}
             </fieldset>
 
-            <fieldset className={styles.choiceGroup} aria-describedby={errors.preferredVehicles ? 'preferredVehicles-error' : undefined}>
+            <fieldset className={styles.choiceGroup}>
               <legend>Preferred Equipment Categories</legend>
               <div className={styles.choices}>
                 {equipmentCategories.map((category) => (
@@ -211,6 +213,8 @@ export function RegisterForm() {
                       value={category}
                       checked={formData.preferredVehicles.includes(category)}
                       onChange={handleChange}
+                      aria-invalid={Boolean(errors.preferredVehicles)}
+                      aria-describedby={errors.preferredVehicles ? 'preferredVehicles-error' : undefined}
                     />
                     {category}
                   </label>

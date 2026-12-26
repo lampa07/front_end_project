@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FavoritesContext } from './contexts';
+import { initialCars } from '../data/mockData';
 
 function readSavedArray(key) {
   try {
@@ -9,6 +10,25 @@ function readSavedArray(key) {
   } catch {
     return [];
   }
+}
+
+function readSavedFavorites() {
+  const validIds = new Set(initialCars.map((car) => car.id));
+  const favorites = new Set();
+
+  readSavedArray('favorites').forEach((savedId) => {
+    const id = typeof savedId === 'number'
+      ? savedId
+      : typeof savedId === 'string' && savedId.trim()
+        ? Number(savedId)
+        : NaN;
+
+    if (Number.isInteger(id) && validIds.has(id)) {
+      favorites.add(id);
+    }
+  });
+
+  return [...favorites];
 }
 
 function readSavedCart() {
@@ -23,7 +43,7 @@ function readSavedCart() {
 }
 
 export function FavoritesProvider({ children }) {
-  const [favorites, setFavorites] = useState(() => readSavedArray('favorites'));
+  const [favorites, setFavorites] = useState(readSavedFavorites);
   const [cartItems, setCartItems] = useState(readSavedCart);
   const [toastMessage, setToastMessage] = useState(null);
 

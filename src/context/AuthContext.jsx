@@ -2,17 +2,6 @@ import { useCallback, useMemo, useState } from 'react';
 import { currentUser } from '../data/mockData';
 import { AuthContext } from './contexts';
 
-function readSavedUser() {
-  try {
-    const savedUser = localStorage.getItem('authUser');
-    const user = savedUser ? JSON.parse(savedUser) : null;
-    return user && typeof user.name === 'string' ? user : null;
-  } catch {
-    localStorage.removeItem('authUser');
-    return null;
-  }
-}
-
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import { HeroSection } from './components/HeroSection/HeroSection';
 import { SectionHeader } from './components/SectionHeader/SectionHeader';
@@ -19,11 +19,6 @@ import {
   LoginPage,
   NotFoundPage,
 } from './pages/Pages';
-import { UsersPage } from './pages/UsersPage';
-import { UserDetailsPage } from './pages/UserDetailsPage';
-import { TasksPage } from './pages/TasksPage';
-import { PatternsPage } from './pages/PatternsPage';
-import { FormBuilderPage } from './pages/FormBuilderPage';
 
 import {
   initialCars,
@@ -45,6 +40,9 @@ function HomePage() {
   const handleCloseModal = () => {
     setModalState({ isOpen: false, car: null, days: 1 });
   };
+  const handleOpenQuickView = useCallback((car, days) => {
+    setModalState({ isOpen: true, car, days });
+  }, []);
 
   return (
     <main className="gear-home">
@@ -77,9 +75,7 @@ function HomePage() {
               <CarCard
                 key={car.id}
                 car={car}
-                onOpenQuickView={(selectedCar, days) =>
-                  setModalState({ isOpen: true, car: selectedCar, days })
-                }
+                onOpenQuickView={handleOpenQuickView}
               />
             ))}
           </div>
@@ -134,16 +130,11 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="catalog" element={<CatalogPage />} />
         <Route path="cars/:id" element={<CarDetailsPage />} />
-        <Route path="favorites" element={<FavoritesPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterForm />} />
-        <Route path="users" element={<UsersPage />} />
-        <Route path="users/:id" element={<UserDetailsPage />} />
-        <Route path="tasks" element={<TasksPage />} />
-        <Route path="patterns" element={<PatternsPage />} />
-        <Route path="form-builder" element={<FormBuilderPage />} />
         <Route element={<ProtectedRoute />}>
+          <Route path="favorites" element={<FavoritesPage />} />
           <Route path="bookings" element={<BookingsPage />} />
           <Route path="booking-confirmed" element={<BookingConfirmedPage />} />
         </Route>
