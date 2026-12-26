@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FavoritesContext } from './contexts';
-import { initialCars } from '../data/mockData';
+import { initialEquipment } from '../data/mockData';
 
 function readSavedArray(key) {
   try {
@@ -13,7 +13,7 @@ function readSavedArray(key) {
 }
 
 function readSavedFavorites() {
-  const validIds = new Set(initialCars.map((car) => car.id));
+  const validIds = new Set(initialEquipment.map((equipment) => equipment.id));
   const favorites = new Set();
 
   readSavedArray('favorites').forEach((savedId) => {
@@ -55,13 +55,13 @@ export function FavoritesProvider({ children }) {
     localStorage.setItem('cartItems', JSON.stringify(cartItems));
   }, [cartItems]);
 
-  const toggleFavorite = useCallback((carId) => {
-    const isRemoving = favorites.includes(carId);
+  const toggleFavorite = useCallback((equipmentId) => {
+    const isRemoving = favorites.includes(equipmentId);
     setToastMessage(isRemoving ? 'Removed from favorites' : 'Added to favorites!');
     setFavorites((previous) =>
-      previous.includes(carId)
-        ? previous.filter((id) => id !== carId)
-        : [...previous, carId]
+      previous.includes(equipmentId)
+        ? previous.filter((id) => id !== equipmentId)
+        : [...previous, equipmentId]
     );
   }, [favorites]);
 

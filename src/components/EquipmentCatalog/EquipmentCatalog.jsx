@@ -1,12 +1,12 @@
 import { CategoryFilter } from '../CategoryFilter/CategoryFilter';
 import { SearchBar } from '../SearchBar/SearchBar';
 import { SortDropdown } from '../SortDropdown/SortDropdown';
-import { CarCard } from '../CarCard/CarCard';
+import { EquipmentCard } from '../EquipmentCard/EquipmentCard';
 import { Pagination } from '../Pagination/Pagination';
-import styles from './CarsCatalog.module.css';
+import styles from './EquipmentCatalog.module.css';
 
-export const CarsCatalog = ({
-  cars,
+export const EquipmentCatalog = ({
+  equipment,
   categories,
   selectedCategory,
   onSelectCategory,
@@ -34,12 +34,12 @@ export const CarsCatalog = ({
         </div>
       </div>
 
-      {cars.length > 0 ? (
-        <div className={styles.carsGrid}>
-          {cars.map((car) => (
-            <CarCard
-              key={car.id}
-              car={car}
+      {equipment.length > 0 ? (
+        <div className={styles.equipmentGrid}>
+          {equipment.map((item) => (
+            <EquipmentCard
+              key={item.id}
+              equipment={item}
               onOpenQuickView={onOpenQuickView}
             />
           ))}

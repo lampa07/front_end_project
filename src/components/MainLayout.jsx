@@ -13,13 +13,7 @@ export function MainLayout() {
       <ProgressBar />
       <Header />
       <Outlet />
-      <Footer
-        copyrightText="© 2026 GearRent. All rights reserved."
-        socialLinks={[
-          { platform: 'GitHub', url: 'https://github.com' },
-          { platform: 'Twitter', url: 'https://twitter.com' },
-        ]}
-      />
+      <Footer copyrightText="© 2026 GearRent. All rights reserved." />
       {toastMessage && <Toast message={toastMessage} onClose={clearToast} />}
     </div>
   );

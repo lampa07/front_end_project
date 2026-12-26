@@ -4,15 +4,15 @@ import { useCart } from '../../context/useContexts';
 import { formatTenge } from '../../utils/formatTenge';
 import styles from './QuickViewModal.module.css';
 
-export const QuickViewModal = ({ car, days = 1, onClose }) => {
+export const QuickViewModal = ({ equipment, days = 1, onClose }) => {
   const idPrefix = useId();
 
-  if (!car) return null;
+  if (!equipment) return null;
 
   return (
     <QuickViewDialog
-      key={car.id}
-      car={car}
+      key={equipment.id}
+      equipment={equipment}
       days={days}
       onClose={onClose}
       idPrefix={idPrefix}
@@ -20,24 +20,14 @@ export const QuickViewModal = ({ car, days = 1, onClose }) => {
   );
 };
 
-function QuickViewDialog({ car, days, onClose, idPrefix }) {
-  const [selectedColor, setSelectedColor] = useState(car?.colors?.[0] || '');
+function QuickViewDialog({ equipment, days, onClose, idPrefix }) {
+  const [selectedColor, setSelectedColor] = useState(equipment?.colors?.[0] || '');
   const [promo, setPromo] = useState('');
   const [discount, setDiscount] = useState(0);
   const [promoMessage, setPromoMessage] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
-  const [timeLeft, setTimeLeft] = useState(600); // 10 минут в секундах
   const { addToCart } = useCart();
-
-  // 6. Таймер обратного отсчета для акции
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [car]);
 
   useEffect(() => {
     const handleEsc = (e) => {
@@ -45,7 +35,7 @@ function QuickViewDialog({ car, days, onClose, idPrefix }) {
     };
     document.addEventListener('keydown', handleEsc);
     return () => document.removeEventListener('keydown', handleEsc);
-  }, [car, onClose]);
+  }, [equipment, onClose]);
 
 
   useEffect(() => {
@@ -56,17 +46,10 @@ function QuickViewDialog({ car, days, onClose, idPrefix }) {
     };
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
-  }, [car, onClose]);
-
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
-
+  }, [equipment, onClose]);
 
   const handleApplyPromo = () => {
-    if (promo.trim().toUpperCase() === 'DRIVE10') {
+    if (promo.trim().toUpperCase() === 'GEAR10') {
       setDiscount(0.1);
       setPromoMessage('10% discount applied.');
       return;
@@ -77,7 +60,7 @@ function QuickViewDialog({ car, days, onClose, idPrefix }) {
   };
 
   const promoIsInvalid = promoMessage === 'That promo code is not valid.';
-  const totalPrice = car.pricePerDay * days * (1 - discount);
+  const totalPrice = equipment.pricePerDay * days * (1 - discount);
 
   return (
     <div className={styles.modalOverlay}>
@@ -89,7 +72,7 @@ function QuickViewDialog({ car, days, onClose, idPrefix }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className={styles.modalHeader}>
-          <h3 id={`${idPrefix}-title`}>Book {car.title}</h3>
+          <h3 id={`${idPrefix}-title`}>Book {equipment.title}</h3>
           <button
             className={styles.modalClose}
             type="button"
@@ -100,18 +83,15 @@ function QuickViewDialog({ car, days, onClose, idPrefix }) {
           </button>
         </div>
 
-                <div className={styles.modalBody}>
-          <div style={{ backgroundColor: '#b91c1c', color: '#fff', padding: '10px', marginBottom: '15px', borderRadius: '4px', textAlign: 'center' }}>
-            🔥 Special Offer! Discount expires in: <strong>{formatTime(timeLeft)}</strong>
-          </div>
+        <div className={styles.modalBody}>
           <div className={styles.quickviewSummary}>
 
-            <img src={car.imageUrl} alt={car.title} className={styles.previewImg} />
+            <img src={equipment.imageUrl} alt={equipment.title} className={styles.previewImg} />
             <div>
-              <h4>{car.title}</h4>
+              <h4>{equipment.title}</h4>
               <p>Period: {days} day(s)</p>
               <div className={styles.colorOptions}>
-                {car.colors?.map((c) => (
+                {equipment.colors?.map((c) => (
                   <button
                     key={c}
                     type="button"
@@ -133,7 +113,7 @@ function QuickViewDialog({ car, days, onClose, idPrefix }) {
             <input
               id={`${idPrefix}-promo`}
               type="text" 
-              placeholder="Promo code (DRIVE10)" 
+              placeholder="Promo code (GEAR10)" 
               value={promo} 
               aria-invalid={promoIsInvalid}
               aria-describedby={promoMessage ? `${idPrefix}-promo-message` : undefined}
@@ -163,12 +143,12 @@ function QuickViewDialog({ car, days, onClose, idPrefix }) {
             onSubmit={(e) => {
               e.preventDefault();
               addToCart({
-                ...car,
+                ...equipment,
                 days,
                 selectedColor,
                 customerName: customerName.trim(),
                 customerPhone: customerPhone.trim(),
-                bookingPricePerDay: car.pricePerDay * (1 - discount),
+                bookingPricePerDay: equipment.pricePerDay * (1 - discount),
                 quantity: 1,
               });
               onClose();

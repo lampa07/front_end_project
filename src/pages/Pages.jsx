@@ -6,16 +6,17 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom';
-import { CarsCatalog } from '../components/CarsCatalog/CarsCatalog';
+import { EquipmentCatalog } from '../components/EquipmentCatalog/EquipmentCatalog';
 import { QuickViewModal } from '../components/QuickViewModal/QuickViewModal';
 import { Container } from '../components/Container/Container';
 import { useAuth, useCart } from '../context/useContexts';
-import { currentUser, initialCars, categoriesList } from '../data/mockData';
+import { currentUser, initialEquipment, categoriesList } from '../data/mockData';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { formatTenge } from '../utils/formatTenge';
 import './Pages.css';
 
 const sortOptions = ['price-asc', 'price-desc', 'rating-desc'];
-const carsPerPage = 6;
+const equipmentPerPage = 6;
 const equipmentLoadDelay = 350;
 
 function loadEquipment(signal) {
@@ -23,12 +24,12 @@ function loadEquipment(signal) {
     const timeoutId = setTimeout(() => {
       signal.removeEventListener('abort', abortLoad);
 
-      if (!Array.isArray(initialCars)) {
+      if (!Array.isArray(initialEquipment)) {
         reject(new Error('The local equipment data is unavailable.'));
         return;
       }
 
-      resolve(initialCars);
+      resolve(initialEquipment);
     }, equipmentLoadDelay);
 
     const abortLoad = () => {
@@ -39,12 +40,6 @@ function loadEquipment(signal) {
     signal.addEventListener('abort', abortLoad, { once: true });
     if (signal.aborted) abortLoad();
   });
-}
-
-function usePageTitle(title) {
-  useEffect(() => {
-    document.title = `${title} | GearRent`;
-  }, [title]);
 }
 
 function updateQuery(setSearchParams, searchParams, updates) {
@@ -60,8 +55,8 @@ function updateQuery(setSearchParams, searchParams, updates) {
 
 export function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [modalState, setModalState] = useState({ isOpen: false, car: null, days: 1 });
-  const [cars, setCars] = useState([]);
+  const [modalState, setModalState] = useState({ isOpen: false, equipment: null, days: 1 });
+  const [equipment, setEquipment] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [reloadToken, setReloadToken] = useState(0);
@@ -77,7 +72,7 @@ export function CatalogPage() {
     const controller = new AbortController();
 
     loadEquipment(controller.signal)
-      .then(setCars)
+      .then(setEquipment)
       .catch((error) => {
         if (!controller.signal.aborted && error.name !== 'AbortError') {
           setLoadError('We couldn’t load the equipment catalog. Please try again.');
@@ -96,10 +91,10 @@ export function CatalogPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
-  const filteredCars = useMemo(() => {
-    const filtered = cars.filter((car) => {
-      const matchesCategory = selectedCategory === 'All' || car.category === selectedCategory;
-      const matchesSearch = car.title.toLowerCase().includes(searchQuery.toLowerCase());
+  const filteredEquipment = useMemo(() => {
+    const filtered = equipment.filter((item) => {
+      const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory;
+      const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
     });
 
@@ -108,17 +103,17 @@ export function CatalogPage() {
     if (sortBy === 'rating-desc') filtered.sort((a, b) => b.rating - a.rating);
 
     return filtered;
-  }, [cars, selectedCategory, searchQuery, sortBy]);
+  }, [equipment, selectedCategory, searchQuery, sortBy]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredCars.length / carsPerPage));
+  const totalPages = Math.max(1, Math.ceil(filteredEquipment.length / equipmentPerPage));
   const visiblePage = Math.min(currentPage, totalPages);
-  const displayedCars = filteredCars.slice((visiblePage - 1) * carsPerPage, visiblePage * carsPerPage);
+  const displayedEquipment = filteredEquipment.slice((visiblePage - 1) * equipmentPerPage, visiblePage * equipmentPerPage);
 
   const updateFilters = (updates) => {
     updateQuery(setSearchParams, searchParams, { ...updates, page: null });
   };
-  const handleOpenQuickView = useCallback((car, days) => {
-    setModalState({ isOpen: true, car, days });
+  const handleOpenQuickView = useCallback((item, days) => {
+    setModalState({ isOpen: true, equipment: item, days });
   }, []);
   const handleRetryLoad = () => {
     setLoadError('');
@@ -147,8 +142,8 @@ export function CatalogPage() {
             </button>
           </div>
         ) : (
-          <CarsCatalog
-            cars={displayedCars}
+          <EquipmentCatalog
+            equipment={displayedEquipment}
             categories={categoriesList}
             selectedCategory={selectedCategory}
             onSelectCategory={(category) => updateFilters({ category })}
@@ -165,21 +160,21 @@ export function CatalogPage() {
       </Container>
       <QuickViewModal
         isOpen={modalState.isOpen}
-        onClose={() => setModalState({ isOpen: false, car: null, days: 1 })}
-        car={modalState.car}
+        onClose={() => setModalState({ isOpen: false, equipment: null, days: 1 })}
+        equipment={modalState.equipment}
         days={modalState.days}
       />
     </main>
   );
 }
 
-export function CarDetailsPage() {
+export function EquipmentDetailsPage() {
   const { id } = useParams();
-  const car = initialCars.find((item) => item.id === Number(id));
+  const equipment = initialEquipment.find((item) => item.id === Number(id));
   const { addToCart } = useCart();
-  usePageTitle(car?.title || 'Equipment Not Found');
+  usePageTitle(equipment?.title || 'Equipment Not Found');
 
-  if (!car) {
+  if (!equipment) {
     return (
       <main className="page-shell"><Container>
         <div className="empty-state"><h1>Equipment not found</h1><Link to="/catalog">Back to Equipment</Link></div>
@@ -189,21 +184,21 @@ export function CarDetailsPage() {
 
   return (
     <main className="page-shell"><Container>
-      <article className="car-details">
-        <img src={car.imageUrl} alt={car.title} />
-        <div className="car-details-copy">
-          <p className="page-eyebrow">{car.category} · {car.isAvailable ? 'AVAILABLE' : 'UNAVAILABLE'}</p>
-          <h1>{car.title}</h1>
-          <p>{car.description}</p>
-          <p className="detail-rating">{car.rating} / 5 · {car.reviewsCount} reviews</p>
-          <p className="detail-price">{formatTenge(car.pricePerDay)}<span> / day</span></p>
-          <p>Available colors: {car.colors.join(', ')}</p>
+      <article className="equipment-details">
+        <img src={equipment.imageUrl} alt={equipment.title} />
+        <div className="equipment-details-copy">
+          <p className="page-eyebrow">{equipment.category} · {equipment.isAvailable ? 'AVAILABLE' : 'UNAVAILABLE'}</p>
+          <h1>{equipment.title}</h1>
+          <p>{equipment.description}</p>
+          <p className="detail-rating">{equipment.rating} / 5 · {equipment.reviewsCount} reviews</p>
+          <p className="detail-price">{formatTenge(equipment.pricePerDay)}<span> / day</span></p>
+          <p>Available colors: {equipment.colors.join(', ')}</p>
           <div className="page-actions">
             <button
               className="page-button"
               type="button"
-              disabled={!car.isAvailable}
-              onClick={() => addToCart({ ...car, quantity: 1 })}
+              disabled={!equipment.isAvailable}
+              onClick={() => addToCart({ ...equipment, quantity: 1 })}
             >
               Add to booking
             </button>
@@ -217,7 +212,7 @@ export function CarDetailsPage() {
 
 export function FavoritesPage() {
   const { favorites, toggleFavorite, addToCart } = useCart();
-  const favoriteCars = initialCars.filter((car) => favorites.includes(car.id));
+  const favoriteEquipment = initialEquipment.filter((equipment) => favorites.includes(equipment.id));
   usePageTitle('Favorite Equipment');
 
   return (
@@ -226,18 +221,18 @@ export function FavoritesPage() {
         <p className="page-eyebrow">YOUR SHORTLIST</p>
         <h1>Favorite Equipment</h1>
       </div>
-      {favoriteCars.length ? (
-        <div className="page-car-grid">
-          {favoriteCars.map((car) => (
-            <article className="page-car-card" key={car.id}>
-              <Link to={`/cars/${car.id}`}><img src={car.imageUrl} alt={car.title} /></Link>
+      {favoriteEquipment.length ? (
+        <div className="page-equipment-grid">
+          {favoriteEquipment.map((equipment) => (
+            <article className="page-equipment-card" key={equipment.id}>
+              <Link to={`/equipment/${equipment.id}`}><img src={equipment.imageUrl} alt={equipment.title} /></Link>
               <div>
-                <p className="page-eyebrow">{car.category}</p>
-                <h2><Link to={`/cars/${car.id}`}>{car.title}</Link></h2>
-                <p>{formatTenge(car.pricePerDay)} / day</p>
+                <p className="page-eyebrow">{equipment.category}</p>
+                <h2><Link to={`/equipment/${equipment.id}`}>{equipment.title}</Link></h2>
+                <p>{formatTenge(equipment.pricePerDay)} / day</p>
                 <div className="page-actions">
-                  <button className="page-button" type="button" disabled={!car.isAvailable} onClick={() => addToCart({ ...car, quantity: 1 })}>Add to booking</button>
-                  <button className="page-text-button" type="button" onClick={() => toggleFavorite(car.id)}>Remove</button>
+                  <button className="page-button" type="button" disabled={!equipment.isAvailable} onClick={() => addToCart({ ...equipment, quantity: 1 })}>Add to booking</button>
+                  <button className="page-text-button" type="button" onClick={() => toggleFavorite(equipment.id)}>Remove</button>
                 </div>
               </div>
             </article>
@@ -286,7 +281,7 @@ export function LoginPage() {
 }
 
 export function BookingsPage() {
-  const { cartItems, totalPrice, clearCart } = useCart();
+  const { cartItems, totalPrice, clearCart, removeFromCart } = useCart();
   const navigate = useNavigate();
   usePageTitle('Your Bookings');
 
@@ -305,18 +300,25 @@ export function BookingsPage() {
       {cartItems.length ? (
         <form className="checkout-layout" onSubmit={handleSubmit}>
           <div className="booking-list">
-            {cartItems.map((car, index) => (
-              <div className="booking-row" key={car.cartItemId || `${car.id}-${index}`}>
-                <img src={car.imageUrl} alt="" />
-                <div>
-                  <strong>{car.title}</strong>
-                  <span>{car.quantity} day(s) · {formatTenge(car.bookingPricePerDay ?? car.pricePerDay)} / day</span>
-                  {car.selectedColor && <span>Color: {car.selectedColor}</span>}
-                  {car.customerName && <span>Renter: {car.customerName} · {car.customerPhone}</span>}
+            {cartItems.map((equipment, index) => {
+              const dailyPrice = equipment.bookingPricePerDay ?? equipment.pricePerDay ?? equipment.price ?? 0;
+              const rentalDays = equipment.rentalDays ?? 1;
+              const itemId = equipment.cartItemId ?? equipment.id;
+
+              return (
+                <div className="booking-row" key={equipment.cartItemId || `${equipment.id}-${index}`}>
+                  <img src={equipment.imageUrl} alt="" />
+                  <div>
+                    <strong>{equipment.title}</strong>
+                    <span>{equipment.quantity} × {rentalDays} day(s) · {formatTenge(dailyPrice)} / day</span>
+                    {equipment.selectedColor && <span>Color: {equipment.selectedColor}</span>}
+                    {equipment.customerName && <span>Renter: {equipment.customerName} · {equipment.customerPhone}</span>}
+                    <button className="page-text-button" type="button" onClick={() => removeFromCart(itemId)}>Remove</button>
+                  </div>
+                  <strong>{formatTenge(equipment.quantity * rentalDays * dailyPrice)}</strong>
                 </div>
-                <strong>{formatTenge(car.quantity * (car.bookingPricePerDay ?? car.pricePerDay))}</strong>
-              </div>
-            ))}
+              );
+            })}
             <p className="booking-total">Total <strong>{formatTenge(totalPrice)}</strong></p>
           </div>
           <div className="checkout-fields">

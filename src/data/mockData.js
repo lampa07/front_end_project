@@ -28,7 +28,7 @@ export const currentUser = {
   avatarUrl: userAvatarImg,
 };
 
-export const initialCars = [
+export const initialEquipment = [
   {
     id: 101,
     title: "ASUS ROG Strix G16",
@@ -298,7 +298,7 @@ export const categoriesList = [
 ];
 
 export const navItemsList = [
-  { id: "cars", label: "Gear Catalog", link: "#cars" },
+  { id: "equipment", label: "Gear Catalog", link: "#equipment" },
   { id: "stats", label: "Analytics", link: "#stats" },
   { id: "reviews", label: "Reviews", link: "#reviews" },
 ];

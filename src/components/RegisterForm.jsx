@@ -10,7 +10,7 @@ const initialFormData = {
   age: '',
   country: '',
   gender: '',
-  preferredVehicles: [],
+  preferredCategories: [],
   about: '',
 };
 
@@ -31,11 +31,11 @@ export function RegisterForm() {
     const { name, value, type, checked } = event.target;
 
     setFormData((currentData) => {
-      if (type === 'checkbox' && name === 'preferredVehicles') {
-        const preferredVehicles = checked
-          ? [...currentData.preferredVehicles, value]
-          : currentData.preferredVehicles.filter((vehicle) => vehicle !== value);
-        return { ...currentData, preferredVehicles };
+      if (type === 'checkbox' && name === 'preferredCategories') {
+        const preferredCategories = checked
+          ? [...currentData.preferredCategories, value]
+          : currentData.preferredCategories.filter((category) => category !== value);
+        return { ...currentData, preferredCategories };
       }
 
       return { ...currentData, [name]: type === 'checkbox' ? checked : value };
@@ -69,8 +69,8 @@ export function RegisterForm() {
     }
     if (!formData.country) nextErrors.country = 'Please select a country.';
     if (!formData.gender) nextErrors.gender = 'Please select a gender.';
-    if (formData.preferredVehicles.length === 0) {
-      nextErrors.preferredVehicles = 'Please select at least one equipment category.';
+    if (formData.preferredCategories.length === 0) {
+      nextErrors.preferredCategories = 'Please select at least one equipment category.';
     }
 
     setErrors(nextErrors);
@@ -208,19 +208,19 @@ export function RegisterForm() {
                 {equipmentCategories.map((category) => (
                   <label className={styles.choice} key={category}>
                     <input
-                      name="preferredVehicles"
+                      name="preferredCategories"
                       type="checkbox"
                       value={category}
-                      checked={formData.preferredVehicles.includes(category)}
+                      checked={formData.preferredCategories.includes(category)}
                       onChange={handleChange}
-                      aria-invalid={Boolean(errors.preferredVehicles)}
-                      aria-describedby={errors.preferredVehicles ? 'preferredVehicles-error' : undefined}
+                      aria-invalid={Boolean(errors.preferredCategories)}
+                      aria-describedby={errors.preferredCategories ? 'preferredCategories-error' : undefined}
                     />
                     {category}
                   </label>
                 ))}
               </div>
-              {errorFor('preferredVehicles')}
+              {errorFor('preferredCategories')}
             </fieldset>
 
             <div className={styles.field}>
@@ -252,7 +252,7 @@ export function RegisterForm() {
                 <dt>Age</dt><dd>{submittedData.age}</dd>
                 <dt>Country</dt><dd>{submittedData.country}</dd>
                 <dt>Gender</dt><dd>{submittedData.gender}</dd>
-                <dt>Preferred equipment categories</dt><dd>{submittedData.preferredVehicles.join(', ')}</dd>
+                <dt>Preferred equipment categories</dt><dd>{submittedData.preferredCategories.join(', ')}</dd>
                 <dt>About</dt><dd>{submittedData.about || 'Not provided'}</dd>
               </dl>
               <button className="page-button" type="button" onClick={handleReset}>Clear form</button>

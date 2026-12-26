@@ -4,18 +4,18 @@ import { RatingStars } from '../RatingStars/RatingStars';
 import { Button } from '../Button/Button';
 import { useCart } from '../../context/useContexts';
 import { formatTenge } from '../../utils/formatTenge';
-import styles from './CarCard.module.css';
+import styles from './EquipmentCard.module.css';
 
-export const CarCard = memo(({ car, onOpenQuickView }) => {
+export const EquipmentCard = memo(({ equipment, onOpenQuickView }) => {
   const [days, setDays] = useState(1);
   const { favorites, toggleFavorite, cartItems } = useCart();
-  const isFav = favorites.includes(car.id);
-  const bookedCars = cartItems.reduce(
-    (total, item) => total + (item.id === car.id ? item.quantity : 0),
+  const isFav = favorites.includes(equipment.id);
+  const bookedQuantity = cartItems.reduce(
+    (total, item) => total + (item.id === equipment.id ? item.quantity : 0),
     0
   );
-  const specs = Object.entries(car.specs || {}).slice(0, 3);
-  const dailyPrice = Number(car.pricePerDay) || 0;
+  const specs = Object.entries(equipment.specs || {}).slice(0, 3);
+  const dailyPrice = Number(equipment.pricePerDay) || 0;
 
   const incrementDays = (event) => {
     event.stopPropagation();
@@ -28,16 +28,16 @@ export const CarCard = memo(({ car, onOpenQuickView }) => {
   };
 
   return (
-    <article className={styles.carCard}>
+    <article className={styles.equipmentCard}>
       <div className={styles.imageWrap}>
-        <img src={car.imageUrl} alt={car.title} className={styles.carImage} />
-        <span className={`${styles.availability} ${car.isAvailable ? styles.available : styles.unavailable}`}>
-          {car.isAvailable ? 'Available' : 'Unavailable'}
+        <img src={equipment.imageUrl} alt={equipment.title} className={styles.equipmentImage} />
+        <span className={`${styles.availability} ${equipment.isAvailable ? styles.available : styles.unavailable}`}>
+          {equipment.isAvailable ? 'Available' : 'Unavailable'}
         </span>
         <button
           className={`${styles.favBtn} ${isFav ? styles.active : ''}`}
           type="button"
-          onClick={() => toggleFavorite(car.id)}
+          onClick={() => toggleFavorite(equipment.id)}
           title={isFav ? 'Remove from favorites' : 'Add to favorites'}
           aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
           aria-pressed={isFav}
@@ -46,15 +46,15 @@ export const CarCard = memo(({ car, onOpenQuickView }) => {
         </button>
       </div>
 
-      <div className={styles.carCardBody}>
+      <div className={styles.equipmentCardBody}>
         <div className={styles.productMeta}>
-          {car.brand && <span className={styles.brand}>{car.brand}</span>}
-          <span className={styles.carCategory}>{car.category}</span>
+          {equipment.brand && <span className={styles.brand}>{equipment.brand}</span>}
+          <span className={styles.equipmentCategory}>{equipment.category}</span>
         </div>
         <h3 className={styles.productTitle}>
-          <Link to={`/cars/${car.id}`}>{car.title}</Link>
+          <Link to={`/equipment/${equipment.id}`}>{equipment.title}</Link>
         </h3>
-        <p className={styles.description}>{car.description}</p>
+        <p className={styles.description}>{equipment.description}</p>
 
         {specs.length > 0 && (
           <ul className={styles.specList} aria-label="Key specifications">
@@ -68,7 +68,7 @@ export const CarCard = memo(({ car, onOpenQuickView }) => {
         )}
 
         <div className={styles.rating}>
-          <RatingStars score={car.rating} reviewsCount={car.reviewsCount} />
+          <RatingStars score={equipment.rating} reviewsCount={equipment.reviewsCount} />
         </div>
 
         <div className={styles.rentalControls}>
@@ -86,22 +86,22 @@ export const CarCard = memo(({ car, onOpenQuickView }) => {
             <small>Estimated total: {formatTenge(dailyPrice * days)}</small>
           )}
         </div>
-        {bookedCars > 0 && (
+        {bookedQuantity > 0 && (
           <small className={styles.bookingCount}>
-            In bookings: {bookedCars} {bookedCars === 1 ? 'item' : 'items'}
+            In bookings: {bookedQuantity} {bookedQuantity === 1 ? 'item' : 'items'}
           </small>
         )}
       </div>
 
-      <div className={styles.carCardFooter}>
-        <Link className={styles.detailsLink} to={`/cars/${car.id}`}>
+      <div className={styles.equipmentCardFooter}>
+        <Link className={styles.detailsLink} to={`/equipment/${equipment.id}`}>
           View Details
         </Link>
         <Button
-          text={!car.isAvailable ? 'Unavailable' : bookedCars > 0 ? 'Book Another' : 'Book Now'}
+          text={!equipment.isAvailable ? 'Unavailable' : bookedQuantity > 0 ? 'Book Another' : 'Book Now'}
           variant="primary"
-          isDisabled={!car.isAvailable}
-          onClick={() => car.isAvailable && onOpenQuickView(car, days)}
+          isDisabled={!equipment.isAvailable}
+          onClick={() => equipment.isAvailable && onOpenQuickView(equipment, days)}
         />
       </div>
     </article>

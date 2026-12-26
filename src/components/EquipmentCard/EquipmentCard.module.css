@@ -1,4 +1,4 @@
-.carCard {
+.equipmentCard {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -11,7 +11,7 @@
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.carCard:hover {
+.equipmentCard:hover {
   transform: translateY(-3px);
   border-color: var(--accent-color);
   box-shadow: var(--shadow-md);
@@ -23,7 +23,7 @@
   background: var(--surface-raised);
 }
 
-.carImage {
+.equipmentImage {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -84,12 +84,12 @@
   color: #ff7e9a;
 }
 
-.carCard :is(button, a):focus-visible {
+.equipmentCard :is(button, a):focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
-.carCardBody {
+.equipmentCardBody {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -105,7 +105,7 @@
 }
 
 .brand,
-.carCategory {
+.equipmentCategory {
   overflow: hidden;
   color: var(--text-secondary);
   font-size: 0.7rem;
@@ -116,7 +116,7 @@
   white-space: nowrap;
 }
 
-.carCategory {
+.equipmentCategory {
   color: var(--accent-color);
   text-align: right;
 }
@@ -278,7 +278,7 @@
   margin-top: 6px;
 }
 
-.carCardFooter {
+.equipmentCardFooter {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
@@ -310,7 +310,7 @@
   color: var(--text-primary);
 }
 
-.carCardFooter button {
+.equipmentCardFooter button {
   width: 100%;
   min-width: 0;
   padding-right: 8px;
@@ -319,28 +319,28 @@
 }
 
 @media (max-width: 480px) {
-  .carImage {
+  .equipmentImage {
     aspect-ratio: 16 / 9;
   }
 
-  .carCardBody {
+  .equipmentCardBody {
     padding: 14px;
   }
 
-  .carCardFooter {
+  .equipmentCardFooter {
     gap: 8px;
     padding: 12px 14px 14px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .carCard,
+  .equipmentCard,
   .favBtn,
   .detailsLink {
     transition: none;
   }
 
-  .carCard:hover {
+  .equipmentCard:hover {
     transform: none;
   }
 }

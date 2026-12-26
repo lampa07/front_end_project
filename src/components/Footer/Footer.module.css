@@ -35,26 +35,14 @@
   line-height: 1.5;
 }
 
-.footerBrand a {
-  color: var(--accent-color);
-  font-weight: 600;
-  text-underline-offset: 3px;
-}
-
-.footerNavigation,
 .socialLinks {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-}
-
-.footerNavigation,
-.socialLinks {
   max-width: 360px;
 }
 
-.footerNavigation .footerLabel,
 .socialLinks .footerLabel {
   flex-basis: 100%;
   color: var(--text-primary);
@@ -70,7 +58,6 @@
   font-size: 14px;
 }
 
-.footerNavigation :global(.page-button),
 .socialLinks :global(.page-button) {
   font-size: 13px;
   border-color: var(--border-color);
@@ -78,7 +65,6 @@
   color: var(--text-secondary);
 }
 
-.footerNavigation :global(.page-button:hover),
 .socialLinks :global(.page-button:hover) {
   border-color: var(--accent-color);
   background: var(--bg-primary);
@@ -95,7 +81,6 @@
     flex-direction: column;
   }
 
-  .footerNavigation,
   .socialLinks {
     max-width: none;
   }

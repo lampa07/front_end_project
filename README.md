@@ -1,32 +1,30 @@
 # GearRent
 
-GearRent is a React web application for renting gaming and computer equipment. It provides a browsable equipment catalog and client-side flows for saving favorites and preparing bookings.
+GearRent is a React web application for browsing and booking gaming and computer equipment for short-term rental.
 
-> This project uses local mock data and browser `localStorage`. Authentication and booking confirmation are demonstrations; there is no backend, production authentication service, payment processing, or database connection.
+The project is a frontend demonstration. Equipment is supplied by local mock data; authentication, favorites, cart contents, and theme preferences are handled in the browser rather than by a backend service.
 
 ## Technologies
 
-- React 19 and React DOM
-- Vite for development and production builds
-- React Router for client-side routing
-- React Context API for authentication, favorites/cart, and theme state
-- CSS Modules and application-wide CSS
-- JavaScript ES modules
-- Vitest and Testing Library for tests
-- ESLint for linting
+- React
+- Vite
+- React Router
+- Context API
+- CSS Modules and global CSS
+- JavaScript (ES modules)
+- Vitest and React Testing Library
 
 ## Features
 
-- Browse gaming laptops, monitors, consoles, and peripherals in the equipment catalog
-- Search equipment by title and filter by category
-- Sort equipment by daily price or rating
-- View equipment details
-- Open a quick-view booking modal, select options, and add equipment to the booking cart
-- Save and remove favorite equipment
-- Review and confirm a client-side booking
-- Demo sign-in state stored in `localStorage`
-- Light and dark themes, with the system color-scheme preference used until a theme is selected manually
-- Persist favorites and cart contents in `localStorage`
+- Equipment catalog with category filtering, text search, sorting, and pagination
+- Equipment detail pages
+- Quick-view booking modal with rental period, color selection, and promo code entry
+- Favorites
+- Cart and booking flow with rental-day and quantity totals
+- Mock authentication and registration forms
+- Light and dark theme switching
+- Responsive layouts and accessible form and dialog controls
+- Browser `localStorage` persistence for app state
 
 ## Pages and routes
 
@@ -34,48 +32,51 @@ GearRent is a React web application for renting gaming and computer equipment. I
 | --- | --- | --- |
 | `/` | Home | Public |
 | `/catalog` | Equipment catalog | Public |
-| `/cars/:id` | Equipment details | Public |
-| `/favorites` | Favorite equipment | Public |
+| `/equipment/:id` | Equipment details | Public |
 | `/about` | About GearRent | Public |
-| `/login` | Demo sign-in | Public |
-| `/register` | Registration form | Public |
-| `/bookings` | Booking cart and checkout | Protected; requires demo sign-in |
-| `/booking-confirmed` | Booking confirmation | Protected; requires demo sign-in |
-| `*` | Not found | Public |
+| `/login` | Sign in | Public |
+| `/register` | Registration | Public |
+| `/favorites` | Favorite equipment | Protected |
+| `/bookings` | Bookings and checkout | Protected |
+| `/booking-confirmed` | Booking confirmation | Protected |
+| Any unmatched route | 404 page | Public |
 
-The application uses a shared layout with header and footer. Catalog search, category, sort, and pagination state is reflected in the URL query parameters.
+Protected routes redirect unauthenticated visitors to sign in and preserve the requested destination for return after login.
 
-## React concepts demonstrated
+## React concepts
 
-- **JSX and components:** the application is composed from page-level and reusable UI components.
-- **Props:** equipment data and event callbacks are passed to components such as `CarCard` and `CarsCatalog`.
-- **`useState`:** manages form input, modal state, rental periods, filters, cart, favorites, authentication, and theme.
-- **`useEffect`:** synchronizes document titles and browser storage, and manages subscriptions and cleanup.
-- **`useContext`:** custom hooks read the authentication, favorites/cart, and theme contexts.
-- **`useMemo`:** caches the filtered and sorted equipment list and context values.
-- **`useCallback`:** stabilizes selected callbacks passed to equipment cards and context consumers.
-- **`React.memo`:** memoizes `CarCard` when its props are unchanged.
-- **React Router:** provides nested layouts, parameterized routes, protected pages, and URL-based catalog state.
+- **JSX and components:** The interface is composed from reusable function components.
+- **Props:** Equipment data and event handlers are passed to components such as `EquipmentCard` and `EquipmentCatalog`.
+- **`useState`:** Manages form input, modal state, catalog loading, and other interactive UI state.
+- **`useEffect`:** Handles document titles, local data loading, browser persistence, and event-listener cleanup.
+- **`useContext`:** Shared authentication, favorites/cart, and theme state are exposed through context providers and wrapper hooks.
+- **`useMemo`:** Avoids recalculating filtered and sorted catalog results unless their inputs change.
+- **`useCallback`:** Stabilizes callbacks passed to equipment cards.
+- **`React.memo`:** Memoizes `EquipmentCard` when its props are unchanged.
+- **React Router:** Provides route rendering, protected pages, equipment IDs, navigation, and query-string catalog state.
 
 ## Project structure
 
 ```text
 src/
-  assets/       Product, logo, and review images
-  components/   Shared UI, equipment cards, forms, and layout components
-  context/      Authentication, favorites/cart, and theme providers and hooks
-  data/         Local mock equipment and review data
-  hooks/        Reusable data-fetching and debounce hooks
-  pages/        Page-level components
-  test/         Shared test setup
-  utils/        Shared formatting helpers
-  App.jsx       Application layout and active route configuration
-  main.jsx      React entry point and top-level providers
+  App.jsx                   Active routes and home page
+  main.jsx                  React entry point and top-level providers
+  assets/                   Equipment, logo, and review images
+  components/               Shared UI and equipment components
+    EquipmentCard/
+    EquipmentCatalog/
+    QuickViewModal/
+    ...
+  context/                  Authentication, favorites/cart, and theme contexts
+  data/mockData.js           Local equipment and display data
+  hooks/usePageTitle.js      Dynamic document title hook
+  pages/Pages.jsx            Active route page components
+  pages/Pages.css            Shared page styles
+  test/                      Test setup, smoke, and booking tests
+  utils/                     Formatting helpers
 ```
 
-Component and page styles are organized in CSS Modules alongside their related components, with shared styles in `src/index.css` and `src/App.css`.
-
-## Installation and development
+## Getting started
 
 Install dependencies:
 
@@ -83,7 +84,7 @@ Install dependencies:
 npm install
 ```
 
-Start the Vite development server:
+Start the development server:
 
 ```bash
 npm run dev
@@ -95,18 +96,16 @@ Create a production build:
 npm run build
 ```
 
-## Testing and quality checks
+## Testing and linting
 
-The following commands are defined in `package.json`:
+The scripts below are defined in `package.json`:
 
 ```bash
-npm test
-npm run test:run
-npm run lint
+npm run test       # Start Vitest in watch mode
+npm run test:run   # Run tests once
+npm run lint       # Run ESLint
 ```
-
-`npm test` starts Vitest; `npm run test:run` executes the tests once. `npm run lint` runs ESLint.
 
 ## Responsive design and accessibility
 
-The interface uses responsive CSS breakpoints for smaller screens and includes keyboard focus styles, semantic page landmarks, associated form labels, image alternative text, and ARIA attributes for relevant controls, errors, status messages, and the quick-view dialog.
+The layout adapts to smaller screens, and shared color variables support both themes. Forms use associated labels and expose validation feedback; the quick-view booking dialog has dialog semantics, an accessible name, and closes with Escape. Interactive controls include keyboard focus styling.

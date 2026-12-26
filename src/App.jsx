@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import { HeroSection } from './components/HeroSection/HeroSection';
 import { SectionHeader } from './components/SectionHeader/SectionHeader';
-import { CarCard } from './components/CarCard/CarCard';
+import { EquipmentCard } from './components/EquipmentCard/EquipmentCard';
 import { TestimonialCard } from './components/TestimonialCard/TestimonialCard';
 import { QuickViewModal } from './components/QuickViewModal/QuickViewModal';
 import { Container } from './components/Container/Container';
@@ -13,35 +13,31 @@ import {
   AboutPage,
   BookingConfirmedPage,
   BookingsPage,
-  CarDetailsPage,
+  EquipmentDetailsPage,
   CatalogPage,
   FavoritesPage,
   LoginPage,
   NotFoundPage,
 } from './pages/Pages';
 
-import {
-  initialCars,
-  initialReviews,
-  statsList,
-} from './data/mockData';
+import { initialEquipment, initialReviews, statsList } from './data/mockData';
 
 import './App.css';
-import catalogStyles from './components/CarsCatalog/CarsCatalog.module.css';
+import catalogStyles from './components/EquipmentCatalog/EquipmentCatalog.module.css';
 
 function HomePage() {
   const navigate = useNavigate();
-  const [modalState, setModalState] = useState({ isOpen: false, car: null, days: 1 });
+  const [modalState, setModalState] = useState({ isOpen: false, equipment: null, days: 1 });
 
   useEffect(() => {
     document.title = 'GearRent — Gaming Equipment Rentals';
   }, []);
 
   const handleCloseModal = () => {
-    setModalState({ isOpen: false, car: null, days: 1 });
+    setModalState({ isOpen: false, equipment: null, days: 1 });
   };
-  const handleOpenQuickView = useCallback((car, days) => {
-    setModalState({ isOpen: true, car, days });
+  const handleOpenQuickView = useCallback((equipment, days) => {
+    setModalState({ isOpen: true, equipment, days });
   }, []);
 
   return (
@@ -54,8 +50,8 @@ function HomePage() {
           subheading="Premium gaming gear. Flexible rentals. Better gaming experience."
           buttonText="Explore Equipment"
           onAction={() => navigate('/catalog')}
-          imageUrl={initialCars[0].imageUrl}
-          imageAlt={initialCars[0].title}
+          imageUrl={initialEquipment[0].imageUrl}
+          imageAlt={initialEquipment[0].title}
           benefits={[
             { title: 'Flexible Rentals', description: 'Choose a rental period that works for you.' },
             { title: 'Premium Equipment', description: 'Game with quality gear from trusted brands.' },
@@ -64,17 +60,17 @@ function HomePage() {
         />
       </Container>
 
-      <section id="cars" className="gear-home-section">
+      <section id="equipment" className="gear-home-section">
         <Container>
           <SectionHeader
             title="Featured Equipment"
             subtitle="Explore popular gaming gear, ready for your next session."
           />
-          <div className={catalogStyles.carsGrid}>
-            {initialCars.slice(0, 6).map((car) => (
-              <CarCard
-                key={car.id}
-                car={car}
+          <div className={catalogStyles.equipmentGrid}>
+            {initialEquipment.slice(0, 6).map((equipment) => (
+              <EquipmentCard
+                key={equipment.id}
+                equipment={equipment}
                 onOpenQuickView={handleOpenQuickView}
               />
             ))}
@@ -115,7 +111,7 @@ function HomePage() {
       <QuickViewModal
         isOpen={modalState.isOpen}
         onClose={handleCloseModal}
-        car={modalState.car}
+        equipment={modalState.equipment}
         days={modalState.days}
       />
 
@@ -129,7 +125,7 @@ export default function App() {
       <Route element={<MainLayout />}>
         <Route index element={<HomePage />} />
         <Route path="catalog" element={<CatalogPage />} />
-        <Route path="cars/:id" element={<CarDetailsPage />} />
+        <Route path="equipment/:id" element={<EquipmentDetailsPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterForm />} />
